@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice test</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body { font: 1rem/1.5 system-ui, sans-serif; max-width: 40rem; margin: 0 auto; padding: 1rem; overflow-wrap: anywhere; }
+  h1 { font-size: 1.5rem; margin: 0; }
+  h2 { font-size: 1.1rem; margin: 1.75rem 0 .25rem; }
+  h3 { font-size: 1rem; margin: 1rem 0 0; }
+  p { margin: .5rem 0; }
+  small { display: block; }
+  ul { margin: .25rem 0; padding-left: 1.25rem; }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  textarea, select, progress { display: block; width: 100%; }
+  textarea, select, button { font: inherit; }
+  textarea { height: 12rem; padding: .5rem; }
+  select, button { min-height: 44px; }
+  button { padding: 0 1rem; }
+  input[type=range] { display: block; width: 100%; height: 44px; margin: 0; }
+  input[type=radio] { width: 1.25rem; height: 1.25rem; margin: 0; }
+  .choice { display: flex; align-items: center; gap: .75rem; min-height: 44px; }
+  .row { display: flex; gap: .5rem; }
+  .row button { flex: 1; }
+  #message:not(:empty) { border: 2px solid; padding: .5rem; }
+</style>
+</head>
+<body>
+<h1>Voice test</h1>
+<p>Listen to two kinds of reading voice and check whether they keep reading when the screen is locked or another app is open.</p>
+
+<h2><label for="text">Text to read</label></h2>
+<textarea id="text" spellcheck="false">The Mole had been working very hard all the morning, spring-cleaning his little home. First with brooms, then with dusters; then on ladders and steps and chairs, with a brush and a pail of whitewash; till he had dust in his throat and eyes, and splashes of whitewash all over his black fur, and an aching back and weary arms. Spring was moving in the air above and in the earth below and around him, penetrating even his dark and lowly little house with its spirit of divine discontent and longing. It was small wonder, then, that he suddenly flung down his brush on the floor, said “Bother!” and “O blow!” and also “Hang spring-cleaning!” and bolted out of the house without even waiting to put on his coat. Something up above was calling him imperiously, and he made for the steep little tunnel which answered in his case to the gravelled carriage-drive owned by animals whose residences are nearer to the sun and air. So he scraped and scratched and scrabbled and scrooged and then he scrooged again and scrabbled and scratched and scraped, working busily with his little paws and muttering to himself, “Up we go! Up we go!” till at last, pop! his snout came out into the sunlight, and he found himself rolling in the warm grass of a great meadow.
+
+“This is fine!” he said to himself. “This is better than whitewashing!” The sunshine struck hot on his fur, soft breezes caressed his heated brow, and after the seclusion of the cellarage he had lived in so long the carol of happy birds fell on his dulled hearing almost like a shout. Jumping off all his four legs at once, in the joy of living and the delight of spring without its cleaning, he pursued his way across the meadow till he reached the hedge on the further side.
+
+“Hold up!” said an elderly rabbit at the gap. “Sixpence for the privilege of passing by the private road!” He was bowled over in an instant by the impatient and contemptuous Mole, who trotted along the side of the hedge chaffing the other rabbits as they peeped hurriedly from their holes to see what the row was about. “Onion-sauce! Onion-sauce!” he remarked jeeringly, and was gone before they could think of a thoroughly satisfactory reply. Then they all started grumbling at each other. “How stupid you are! Why didn’t you tell him—” “Well, why didn’t you say—” “You might have reminded him—” and so on, in the usual way; but, of course, it was then much too late, as is always the case.
+
+It all seemed too good to be true. Hither and thither through the meadows he rambled busily, along the hedgerows, across the copses, finding everywhere birds building, flowers budding, leaves thrusting—everything happy, and progressive, and occupied. And instead of having an uneasy conscience pricking him and whispering “whitewash!” he somehow could only feel how jolly it was to be the only idle dog among all these busy citizens. After all, the best part of a holiday is perhaps not so much to be resting yourself, as to see all the other fellows busy working.</textarea>
+<small>Sample: <cite>The Wind in the Willows</cite> by Kenneth Grahame, 1908 (public domain). You can paste your own text over it. It stays on this device, unless you pick a device voice that needs internet.</small>
+<p><button id="restore" type="button">Restore sample</button></p>
+
+<fieldset>
+  <legend><h2>Voice</h2></legend>
+  <label class="choice"><input type="radio" name="mode" value="device" autocomplete="off" checked> A. Device voice</label>
+  <label class="choice"><input type="radio" name="mode" value="kokoro" autocomplete="off"> B. Kokoro</label>
+</fieldset>
+
+<div id="device-panel">
+  <label for="device-voice">Voice from this device</label>
+  <select id="device-voice" autocomplete="off"></select>
+  <small id="device-note"></small>
+</div>
+
+<div id="kokoro-panel" hidden>
+  <label for="build">Version</label>
+  <select id="build" autocomplete="off"></select>
+  <small id="build-note"></small>
+  <p><button id="load" type="button"></button> <small id="threads-note"></small></p>
+  <div id="loading" hidden>
+    <progress id="progress" aria-label="Download"></progress>
+    <small id="progress-text"></small>
+  </div>
+  <label for="kokoro-voice">Kokoro voice</label>
+  <select id="kokoro-voice" autocomplete="off">
+    <option value="af_heart">Heart (US, female)</option>
+    <option value="af_bella">Bella (US, female)</option>
+    <option value="af_nicole">Nicole (US, female)</option>
+    <option value="am_michael">Michael (US, male)</option>
+    <option value="am_fenrir">Fenrir (US, male)</option>
+    <option value="bf_emma">Emma (UK, female)</option>
+    <option value="bm_george">George (UK, male)</option>
+    <option value="bm_fable">Fable (UK, male)</option>
+  </select>
+</div>
+
+<h2><label for="speed">Speed: <output id="speed-value" for="speed">1.00x</output></label></h2>
+<input id="speed" type="range" min="0.75" max="2" step="0.05" value="1" autocomplete="off">
+
+<div class="row">
+  <button id="play" type="button">Play</button>
+  <button id="pause" type="button">Pause</button>
+  <button id="stop" type="button">Stop</button>
+</div>
+<p id="status">Ready.</p>
+<p id="message" role="alert"></p>
+<audio id="audio"></audio>
+
+<h2>Results</h2>
+<p>To test: press Play, lock the screen or open another app for a minute or more, then come back here. For the device voice the page can only guess, so trust your ears as well: did you hear it keep going?</p>
+<div id="results"></div>
+<p><button id="copy" type="button">Copy results</button> <span id="copied" role="status"></span></p>
+
+<noscript>This page needs JavaScript.</noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>
