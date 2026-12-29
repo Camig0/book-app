@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Book App</title>
+<meta name="description" content="Read your own books and have them read aloud. Everything stays on your device.">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#17181a" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="app.css">
+<script type="module" src="js/ui.js"></script>
+</head>
+<body>
+
+<svg hidden>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4-6 4zM12 7v6M9 10h6"/></symbol>
+  <symbol id="i-previous-sentence" viewBox="0 0 24 24"><path d="M18 6l-8 6 8 6zM6 6v12"/></symbol>
+  <symbol id="i-next-sentence" viewBox="0 0 24 24"><path d="M6 6l8 6-8 6zM18 6v12"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path class="solid" d="M8 5l11 7-11 7z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><path d="M12 5v.01M12 12v.01M12 19v.01"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+</svg>
+
+<div id="update" class="notice" role="status" hidden>
+  <span>Update ready.</span>
+  <button id="update-now">Update now</button>
+</div>
+
+<main id="library" class="screen" hidden>
+  <header class="bar">
+    <h1>Books</h1>
+    <button id="install" hidden>Install</button>
+    <button id="open-settings" class="icon" aria-label="Settings" title="Settings"><svg><use href="#i-settings"/></svg></button>
+    <button id="add" class="primary">Add books</button>
+    <input id="picker" type="file" accept=".epub,.pdf,.txt" multiple hidden aria-label="Choose books">
+  </header>
+  <div class="page">
+    <section id="adding" hidden>
+      <p id="adding-now"></p>
+      <ul id="added" role="status"></ul>
+      <button id="hide-added">OK</button>
+    </section>
+    <div id="filter" class="chips" role="group" aria-label="Show"></div>
+    <ul id="books"></ul>
+    <p id="no-books"></p>
+  </div>
+</main>
+
+<main id="settings" class="screen" hidden>
+  <header class="bar">
+    <button class="icon go-back" aria-label="Back"><svg><use href="#i-back"/></svg></button>
+    <h1>Settings</h1>
+  </header>
+  <div class="page">
+    <section>
+      <h2>Categories</h2>
+      <ul id="categories"></ul>
+      <form id="new-category" class="row">
+        <input name="name" aria-label="New category" placeholder="New category" maxlength="60" required>
+        <button>Create</button>
+      </form>
+    </section>
+    <section>
+      <h2>Backup</h2>
+      <p>One file with all your books, places, bookmarks and categories. Save it somewhere safe, or load it on another device.</p>
+      <p class="row">
+        <button id="save-backup">Save backup</button>
+        <button id="load-backup">Load backup</button>
+        <input id="backup-picker" type="file" hidden aria-label="Choose a backup">
+      </p>
+      <p id="backup-status" role="status"></p>
+    </section>
+    <section>
+      <h2>App</h2>
+      <p id="install-status"></p>
+      <button id="install-here" hidden>Install</button>
+    </section>
+    <section>
+      <h2>Storage</h2>
+      <p id="storage"></p>
+    </section>
+  </div>
+</main>
+
+<main id="reader" class="screen" hidden>
+  <header class="bar">
+    <button class="icon go-back" aria-label="Back to books"><svg><use href="#i-back"/></svg></button>
+    <div class="where"><strong id="reader-title"></strong><span id="reader-where"></span></div>
+    <button id="switch-view" hidden></button>
+    <button id="add-bookmark" class="icon" aria-label="Add bookmark" title="Add bookmark"><svg><use href="#i-bookmark"/></svg></button>
+    <button id="open-contents" class="icon" aria-label="Contents and bookmarks" title="Contents and bookmarks"><svg><use href="#i-list"/></svg></button>
+  </header>
+  <div id="page-tools" class="tools" role="group" aria-label="Pages" hidden>
+    <button id="previous-page" class="icon" aria-label="Previous page"><svg><use href="#i-back"/></svg></button>
+    <form id="go-to-page"><input name="page" inputmode="numeric" autocomplete="off" aria-label="Page"></form>
+    <button id="next-page" class="icon" aria-label="Next page"><svg><use href="#i-next"/></svg></button>
+    <button id="zoom-out" class="icon" aria-label="Zoom out"><svg><use href="#i-minus"/></svg></button>
+    <button id="zoom-in" class="icon" aria-label="Zoom in"><svg><use href="#i-plus"/></svg></button>
+    <button id="fit" aria-label="Fit column">Column</button>
+  </div>
+  <p id="scan-note" class="notice" hidden>This PDF is a scan: pictures of pages, without text. You can read it here, but it cannot be read aloud.</p>
+  <div id="text" class="scroller" tabindex="0" aria-label="Text" hidden>
+    <article id="article"></article>
+    <nav class="row sections" aria-label="Sections">
+      <button id="previous-section">Previous</button>
+      <button id="next-section">Next</button>
+    </nav>
+  </div>
+  <div id="pages" class="scroller" tabindex="0" aria-label="Pages" hidden></div>
+  <footer id="player">
+    <p id="speech-message" role="status"></p>
+    <div class="row">
+      <button id="previous-sentence" class="icon" aria-label="Previous sentence"><svg><use href="#i-previous-sentence"/></svg></button>
+      <button id="play" class="primary"><svg><use href="#i-play"/></svg><span>Play</span></button>
+      <button id="next-sentence" class="icon" aria-label="Next sentence"><svg><use href="#i-next-sentence"/></svg></button>
+      <button id="open-voice" aria-label="Voice and speed">1.00x</button>
+    </div>
+  </footer>
+</main>
+
+<dialog id="contents-dialog" aria-label="Contents and bookmarks">
+  <div class="row tabs" role="group">
+    <button id="show-contents">Contents</button>
+    <button id="show-bookmarks">Bookmarks</button>
+    <button class="close">Close</button>
+  </div>
+  <ul id="contents-list"></ul>
+  <ul id="bookmark-list" hidden></ul>
+</dialog>
+
+<dialog id="voice-dialog" aria-label="Voice and speed">
+  <label for="voice">Voice</label>
+  <select id="voice"></select>
+  <p id="voice-note"></p>
+  <label for="speed">Speed: <output id="speed-value" for="speed"></output></label>
+  <input id="speed" type="range" min="0.75" max="2" step="0.05">
+  <div class="row end"><button class="close">Close</button></div>
+</dialog>
+
+<dialog id="book-dialog" aria-label="Book">
+  <form id="book-form">
+    <label>Title <input name="title" required maxlength="300"></label>
+    <label>Author <input name="author" maxlength="300"></label>
+    <fieldset>
+      <legend>Categories</legend>
+      <div id="book-categories"></div>
+      <div class="row">
+        <input id="book-new-category" aria-label="New category" placeholder="New category" maxlength="60">
+        <button type="button" id="book-add-category">Create</button>
+      </div>
+    </fieldset>
+    <div class="row end">
+      <button type="button" id="remove-book" class="danger">Remove</button>
+      <button type="button" class="close">Cancel</button>
+      <button class="primary">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="ask-dialog" aria-labelledby="ask-text">
+  <p id="ask-text"></p>
+  <div class="row end">
+    <button class="close">Cancel</button>
+    <button id="ask-yes" class="danger"></button>
+  </div>
+</dialog>
+
+<dialog id="picture-dialog" aria-label="Picture">
+  <div class="row end"><button class="close">Close</button></div>
+  <div class="picture"><img id="picture" alt=""></div>
+</dialog>
+
+<p id="toast" role="status" hidden></p>
+</body>
+</html>
