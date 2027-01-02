@@ -103,6 +103,10 @@ svg { width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-wi
   margin: auto; padding: 0.75rem 1rem; border-radius: var(--radius); background: var(--ink); color: var(--paper);
 }
 
+/* When the scripts do not start. This waits without them, so that a normal start never shows it; js/ui.js takes it away. */
+#not-started { animation: wait 5s; }
+@keyframes wait { from, to { visibility: hidden; } }
+
 /* ---------- Library ---------- */
 
 .chips { display: flex; gap: 0.5rem; margin: 0 calc(-1 * var(--right)) 0 calc(-1 * var(--left)); padding: 4px var(--right) 4px var(--left); overflow-x: auto; }
@@ -173,7 +177,7 @@ article li:has(math) { list-style-position: inside; }
 ::highlight(sentence) { background-color: var(--reading); color: var(--on-reading); }
 .current { outline: 4px solid var(--reading); outline-offset: 2px; }
 
-/* Original pages. js/pageview.js sets their sizes. */
+/* Original pages. js/pages.js sets their sizes. */
 #pages { background: var(--desk); }
 .sheet { margin: 0 auto 0.5rem; background: #ffffff; }
 .mark { background: var(--page-mark); mix-blend-mode: multiply; }

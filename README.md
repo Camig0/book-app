@@ -8,4 +8,4 @@ Read your own books, and have them read aloud, in the browser. EPUB, PDF and pla
 
 No build step: the files here are the app. `js/ui.js`, `index.html` and `app.css` make up its look; the other files in `js/` know nothing about it. The version and file list at the top of `sw.js` have to be renewed after every change. After a change of `js/layout.js` that can divide a page into other paragraphs, also raise `LAYOUT` at its top, so that stored pages are made again.
 
-Libraries, each with its licence beside it: [fflate](https://github.com/101arrowz/fflate) (MIT) in `vendor/fflate`, [PDF.js](https://github.com/mozilla/pdf.js) (Apache 2.0) in `vendor/pdfjs`.
+Libraries, each with its licence beside it: [fflate](https://github.com/101arrowz/fflate) (MIT) in `vendor/fflate`, [PDF.js](https://github.com/mozilla/pdf.js) (Apache 2.0) in `vendor/pdfjs`: version 6.5.438, the legacy build, which also runs in browsers a few versions behind and contains parts of [core-js](https://github.com/zloirock/core-js) (MIT).

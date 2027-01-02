@@ -3,7 +3,7 @@ import * as store from "./store.js";
 import * as speech from "./speech.js";
 import { cleanUp } from "./cleanup.js";
 import { blockText, percentAt, splitSentences } from "./sentences.js";
-import { createPageView, trackScroll } from "./pageview.js";
+import { createPageView, trackScroll } from "./pages.js";
 import { findAgain, openContents, snippetAt } from "./contents.js";
 import { importFile } from "./import.js";
 import { readBackup, restoreBackup, saveBackup } from "./backup.js";
@@ -98,6 +98,7 @@ async function showScreen() {
 }
 
 function reveal(screen, title) {
+  $("not-started")?.remove();
   for (const main of document.querySelectorAll("main.screen")) main.hidden = main.id !== screen;
   document.title = title;
 }
@@ -915,5 +916,6 @@ try {
   cleanUp().catch(() => {}); // tried again next time
 } catch (error) {
   console.error(error);
+  $("not-started")?.remove();
   document.body.prepend(make("p", { className: "notice" }, error?.cause === "plain" ? error.message : "The app could not open its storage. Private windows and blocked site data can cause this."));
 }
